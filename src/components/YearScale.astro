@@ -1,0 +1,31 @@
+---
+// Signature: the year Oct 2026 → Sep 2027. Winter pause hatched, season 2027 solid from April, «ми тут» on December.
+interface Props { tone?: "light" | "night"; }
+const { tone = "light" } = Astro.props;
+const months = [
+  ["жовт", "жов", "жовтень", "2026"], ["лист", "лис", "листопад", ""], ["груд", "гру", "грудень", ""],
+  ["січ", "січ", "січень", "2027"], ["лют", "лют", "лютий", ""], ["бер", "бер", "березень", ""],
+  ["квіт", "кві", "квітень", ""], ["трав", "тра", "травень", ""], ["черв", "чер", "червень", ""],
+  ["лип", "лип", "липень", ""], ["серп", "сер", "серпень", ""], ["вер", "вер", "вересень", ""],
+];
+---
+<figure class:list={["year", `year--${tone}`]} aria-labelledby="year-cap">
+  <ol class="year__months">
+    {months.map(([short, one, full, y], i) => (
+      <li class:list={["year__m", { "is-season": i >= 6, "is-now": i === 2 }]}>
+        {y && <span class="year__y num" data-v={y} aria-hidden="true"></span>}
+        <abbr class="year__short" title={full}>{short}</abbr>
+        <span class="year__one" aria-hidden="true">{one}</span>
+      </li>
+    ))}
+  </ol>
+  <div class="year__track" aria-hidden="true">
+    <span class="year__pause"></span>
+    <span class="year__season"></span>
+    <span class="year__now"><span>ми тут</span></span>
+  </div>
+  <figcaption id="year-cap" class="year__cap">
+    <span class="year__key year__key--pause">Жовтень — березень: зимова пауза</span>
+    <span class="year__key year__key--season"><strong>1 квітня — відкриття сезону 2027</strong></span>
+  </figcaption>
+</figure>

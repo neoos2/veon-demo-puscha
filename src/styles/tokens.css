@@ -1,0 +1,59 @@
+/* Hallmark · shape: year-scale · genre: atmospheric · theme: custom · job: book · idea: "Рік Пущі Лісної на одній шкалі: що працює зараз, що відкривається 1 квітня і що бронювати вже сьогодні" · vibe: "тиха вода, сосни, чесний розклад року"
+ * paper: #EDF2F1 · accent: #067240 · display: Prata · body: Finlandica Text · hero: фото озера на заході, H1 у небі, шкала року внизу · nav: світла шапка з якорями і кнопкою бронювання · footer: темна зимова вода, назва Prata, два стовпчики контактів · imagery: client photos · signature: шкала року з заштрихованою зимою і зеленим квітнем
+ * axes: light-morning/didone/brand-pine · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, ціни й місткість подано як графіку (шкали, пропорційні блоки) замість карток */
+/* Client design tokens — only from design/concept.md (veon-concept: colors, fonts). */
+:root {
+  /* light «ранок на озері» */
+  --color-bg: #EDF2F1;
+  --color-surface: #FFFFFF;
+  --color-text: #12242B;
+  --color-muted: #47595F;
+  --color-line: #C5D3D2;
+  /* brand */
+  --color-accent: #067240;
+  --color-accent-hover: #05592F;
+  --color-on-accent: #FFFFFF;
+  /* dark «зимова вода» */
+  --color-night: #0E2A33;
+  --color-night-text: #E8F0F1;
+  --color-night-muted: #A7BCC1;
+  --color-season-night: #3FB27A;
+  --color-pause: #66808A;
+  --color-focus-night: #8FD3E3;
+
+  --font-display: "Prata", Georgia, "Times New Roman", serif;
+  --font-body: "Finlandica Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* type scale: mobile → desktop */
+  --fs-h1: clamp(2.25rem, 1.5rem + 3.6vw, 4.75rem);    /* 36 → 76 */
+  --fs-h2: clamp(2.125rem, 1.6rem + 2.4vw, 3.5rem);    /* 34 → 56 */
+  --fs-h3: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);        /* 24 → 32 */
+  --fs-lead: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem); /* 19 → 22 */
+  --fs-body: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem); /* 17 → 18 */
+  --fs-small: 0.9375rem; /* 15 */
+  --fs-figure: clamp(2.25rem, 1.7rem + 2.2vw, 3.5rem);
+
+  --radius: 2px;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur: 600ms;
+
+  /* spacing rhythm 4/8 */
+  --s-1: 0.5rem;  /* 8 */
+  --s-2: 1rem;    /* 16 */
+  --s-3: 1.5rem;  /* 24 */
+  --s-4: 2rem;    /* 32 */
+  --s-5: 3rem;    /* 48 */
+  --s-6: 4rem;    /* 64 */
+  --s-7: 6rem;    /* 96 */
+  --s-8: 8rem;    /* 128 */
+  --space: clamp(1.25rem, 0.5rem + 3.2vw, 5rem); /* page gutters 20 / 40 / 80 */
+  --section-gap: clamp(5rem, 3.6rem + 5vw, 8rem); /* 80 → 128 */
+  --container: 1200px;
+  --gap: 1.5rem;
+  --header-h: 72px;
+  --tap: 52px;
+}
+@media (max-width: 767px) {
+  :root { --header-h: 64px; }
+}

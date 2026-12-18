@@ -1,0 +1,423 @@
+---
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Header from "../components/Header.astro";
+import Icon from "../components/Icon.astro";
+import Reach from "../components/Reach.astro";
+import YearScale from "../components/YearScale.astro";
+import BottomBar from "../components/BottomBar.astro";
+import { hotel, restaurant, showPhone, viber, telegram, address, addressFull, mapUrl, social } from "../data/contacts";
+const B = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
+
+const soon = "Розділ у розробці";
+const title = "Пуща Лісна — готель, котеджі, ресторан біля озера під Києвом";
+const description = "Заміський комплекс у Мощуні: номери й котеджі, ресторан з видом на озеро, весілля, конференції, пляж і басейн. Сезон 2027 — з 1 квітня.";
+
+// kalendar: months 1..12 = жовтень 2026 … вересень 2027
+const calMonths = [
+  ["жовт", "жов", "жовтень"], ["лист", "лис", "листопад"], ["груд", "гру", "грудень"], ["січ", "січ", "січень"],
+  ["лют", "лют", "лютий"], ["бер", "бер", "березень"], ["квіт", "кві", "квітень"], ["трав", "тра", "травень"],
+  ["черв", "чер", "червень"], ["лип", "лип", "липень"], ["серп", "сер", "серпень"], ["вер", "вер", "вересень"],
+];
+type Kind = "season" | "pause" | "long" | "appt";
+const calRows: { name: string; note: string; bars: { a: number; b: number; kind: Kind; t: string }[] }[] = [
+  { name: "Номери, ресторан, басейн", note: "Зимова пауза до 1 квітня, далі — сезон", bars: [
+    { a: 1, b: 6, kind: "pause", t: "жовтень — березень: зимова пауза" }, { a: 7, b: 12, kind: "season", t: "квітень — вересень: працюють" } ] },
+  { name: "Тераса на воді до 40 гостей", note: "Травень — вересень", bars: [
+    { a: 8, b: 12, kind: "season", t: "травень — вересень" } ] },
+  { name: "Все включено", note: "Липень — серпень і вересень", bars: [
+    { a: 10, b: 12, kind: "season", t: "липень — вересень" } ] },
+  { name: "Котеджі", note: "У сезон — подобово, взимку — від місяця", bars: [
+    { a: 1, b: 6, kind: "long", t: "жовтень — березень: оренда від місяця" }, { a: 7, b: 12, kind: "season", t: "квітень — вересень: подобово" } ] },
+  { name: "SPA", note: "Цілий рік — за попереднім записом", bars: [
+    { a: 1, b: 12, kind: "appt", t: "цілий рік за попереднім записом" } ] },
+];
+
+const rooms = [
+  { view: "Ліс", items: [{ type: "Стандарт", area: "27", wd: "2190", we: "2790" }] },
+  { view: "Озеро", items: [{ type: "Стандарт з видом на озеро", area: "27", wd: "2390", we: "2990" }] },
+  { view: "Балкон", items: [
+    { type: "Стандарт з балконом", area: "28", wd: "2590", we: "3190" },
+    { type: "Полулюкс з балконом", area: "46", wd: "2790", we: "3390" } ] },
+  { view: "Панорама", items: [{ type: "Полулюкс панорамний з балконом", area: "40", wd: "2990", we: "3590" }] },
+];
+const houses = [
+  { name: "Котедж", note: "двоповерховий, 3 двоспальні ліжка", area: 160, wd: "5890", we: "8490" },
+  { name: "Вілла №2", note: "двоповерхова", area: 160, wd: "4490", we: "5490" },
+  { name: "Вілла №4", note: "двокімнатна", area: 70, wd: "2990", we: "3490" },
+  { name: "Вілла №3", note: "однокімнатна", area: 53, wd: "2490", we: "2990" },
+];
+
+const guests = [
+  { v: "8", places: ["Мала альтанка"] },
+  { v: "20", places: ["Велика альтанка", "Малий зал"] },
+  { v: "30", places: ["Тераса 2-го поверху"] },
+  { v: "40", places: ["Тераса на воді, травень — вересень"] },
+  { v: "60", places: ["Камінний зал"] },
+  { v: "200", places: ["Великий конференц-зал"] },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Hotel",
+      name: "Пуща Лісна",
+      description,
+      address: { "@type": "PostalAddress", streetAddress: "вул. Лісна, 1", addressLocality: "с. Мощун", addressRegion: "Київська обл.", addressCountry: "UA" },
+      telephone: hotel.main,
+      email: hotel.email,
+      sameAs: [social.instagram, social.facebook],
+      checkinTime: "15:00",
+      checkoutTime: "12:00",
+      petsAllowed: true,
+      image: B + "img/hero-1440.webp",
+    },
+    {
+      "@type": "Restaurant",
+      name: "Ресторан «Пуща Лісна»",
+      servesCuisine: ["Європейська", "Українська"],
+      telephone: restaurant.main,
+      address: { "@type": "PostalAddress", streetAddress: "вул. Лісна, 1", addressLocality: "с. Мощун", addressRegion: "Київська обл.", addressCountry: "UA" },
+      openingHours: "Mo-Su 09:00-21:00",
+    },
+  ],
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/webp" href={B + "img/hero-m-800.webp"} imagesrcset={`${B}img/hero-m-480.webp 480w, ${B}img/hero-m-800.webp 800w, ${B}img/hero-m-1234.webp 1234w`} imagesizes="100vw" media="(max-width: 1023px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href={B + "img/hero-1440.webp"} imagesrcset={`${B}img/hero-960.webp 960w, ${B}img/hero-1440.webp 1440w, ${B}img/hero-2048.webp 2048w`} imagesizes="100vw" media="(min-width: 1024px)" fetchpriority="high" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+  <Header slot="header" />
+
+  <!-- 1. HERO -->
+  <Section id="hero" class="hero" rec="SE-R001,SE-R002,SE-R003,W-R001,W-R004">
+    <div class="hero__media">
+      <picture>
+        <source media="(min-width: 1024px)" type="image/webp" srcset={`${B}img/hero-960.webp 960w, ${B}img/hero-1440.webp 1440w, ${B}img/hero-2048.webp 2048w`} sizes="100vw" />
+        <img src={B + "img/hero-m-800.webp"} srcset={`${B}img/hero-m-480.webp 480w, ${B}img/hero-m-800.webp 800w, ${B}img/hero-m-1234.webp 1234w`} sizes="100vw" width="1234" height="1542" alt="Вид згори на озеро в сосновому лісі на заході сонця: ресторан із вежею, піщаний пляж і віддзеркалення хмар у воді" fetchpriority="high" decoding="async" />
+      </picture>
+    </div>
+    <div class="hero__body">
+      <div class="hero__text">
+        <h1 class="hero__title">Пуща Лісна — готель і котеджі біля озера в соснах під Києвом</h1>
+        <p class="hero__lead">Номери й котеджі, ресторан з панорамою на озеро, весілля, конференції, пляж, басейн і SPA у Мощуні. Зараз зимова пауза — сезон 2027 відкривається 1 квітня.</p>
+        <Reach tel={hotel.main} text="Забронювати сезон 2027 —" who="готель" rec="GA-R002,MA-R002,S-R005,SE-R004,W-R002" />
+      </div>
+    </div>
+    <div class="hero__band">
+      <div class="container"><YearScale /></div>
+    </div>
+  </Section>
+
+  <!-- 2. ZARAZ -->
+  <Section id="zaraz" class="section section--night on-night zaraz">
+    <div class="container zaraz__grid">
+      <div class="zaraz__head">
+        <h2>Зараз на озері зима. Що можна вже сьогодні</h2>
+        <p class="zaraz__intro">З 1 жовтня готель, котеджі, ресторан і басейн відпочивають. Сезон 2027 відкривається 1 квітня — а домовитися про нього можна вже зараз.</p>
+      </div>
+      <figure class="zaraz__photo photo" data-reveal="photo">
+        <img src={B + "img/zima-1050.webp"} srcset={`${B}img/zima-640.webp 640w, ${B}img/zima-1050.webp 1050w`} sizes="(min-width: 1024px) 58vw, 100vw" width="1050" height="525" loading="lazy" decoding="async" alt="Замерзле озеро взимку: готель і ресторан з вежею серед сосен, сніг на березі" />
+      </figure>
+    </div>
+    <div class="container">
+      <ul class="now-list">
+        <li><span class="now-list__k">Події</span><p class="now-list__v">Забронювати весілля, банкет чи конференцію на сезон 2027</p></li>
+        <li><span class="now-list__k">Котеджі</span><p class="now-list__v">Орендувати котедж від місяця — з безперебійною водою та інтернетом, можна підключити свій генератор</p></li>
+        <li><span class="now-list__k">SPA</span><p class="now-list__v">SPA — за попереднім записом</p></li>
+      </ul>
+      <div class="zaraz__reach">
+        <div>
+          <h3 class="reach-title">Проживання й котеджі</h3>
+          <Reach tel={hotel.main} text="Готель" tone="night" who="готель" />
+        </div>
+        <div>
+          <h3 class="reach-title">Весілля, банкети, конференції</h3>
+          <Reach tel={restaurant.main} text="Ресторан" tone="night" who="ресторан і події" />
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 3. KALENDAR -->
+  <Section id="kalendar" rec="W-R003" class="section section--surface kalendar">
+    <div class="container">
+      <div class="section-head">
+        <h2>Що й коли працює у Пущі Лісній</h2>
+        <p class="section-head__note">За графіком сезону 2026; дати 2027 уточнюйте при бронюванні.</p>
+      </div>
+      <div class="cal" data-reveal="bars">
+        <div class="cal__row cal__row--head" aria-hidden="true">
+          <span class="cal__label"></span>
+          <div class="cal__track cal__track--head">
+            {calMonths.map(([s, one], i) => (
+              <span class:list={["cal__mh", { "is-now": i === 2 }]}>
+                {i === 0 && <span class="cal__y num" data-v="2026"></span>}
+                {i === 3 && <span class="cal__y num" data-v="2027"></span>}
+                <span class="cal__mh-s">{s}</span><span class="cal__mh-1">{one}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+        {calRows.map((r, ri) => (
+          <div class="cal__row" style={`--i:${ri}`}>
+            <div class="cal__label">
+              <h3>{r.name}</h3>
+              <p>{r.note}</p>
+            </div>
+            <div class="cal__track">
+              {r.bars.map((b) => (
+                <span class:list={["cal__bar", `cal__bar--${b.kind}`]} style={`grid-column:${b.a} / ${b.b + 1}`}><span class="visually-hidden">{b.t}</span></span>
+              ))}
+            </div>
+          </div>
+        ))}
+        <ul class="cal__legend">
+          <li><span class="sw sw--season"></span>Працює</li>
+          <li><span class="sw sw--pause"></span>Зимова пауза</li>
+          <li><span class="sw sw--long"></span>Оренда від місяця</li>
+          <li><span class="sw sw--appt"></span>За попереднім записом</li>
+          <li><span class="sw sw--now"></span>Ми тут — грудень</li>
+        </ul>
+      </div>
+
+      <div class="packs">
+        <div class="packs__head">
+          <h3>Все включено на двох</h3>
+          <p>Пропозиції сезону 2026 — як орієнтир для 2027.</p>
+        </div>
+        <div class="packs__group">
+          <h4>Липень — серпень</h4>
+          <dl>
+            <div><dt>5 днів / 4 ночі</dt><dd><b>20 300</b> грн</dd></div>
+            <div><dt>6 днів / 5 ночей</dt><dd><b>24 800</b> грн</dd></div>
+          </dl>
+        </div>
+        <div class="packs__group">
+          <h4>Вересень</h4>
+          <dl>
+            <div><dt>4 дні / 3 ночі</dt><dd><b>11 400</b> грн</dd></div>
+            <div><dt>5 днів / 4 ночі</dt><dd><b>14 700</b> грн</dd></div>
+            <div><dt>6 днів / 5 ночей</dt><dd><b>17 900</b> грн</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 4. NOMERY -->
+  <Section id="nomery" class="section nomery">
+    <div class="container">
+      <div class="section-head">
+        <h2>Номери з видом на ліс чи озеро, котеджі й вілли до 160 м²</h2>
+        <p class="section-head__note">Ціни сезону 2026 за добу: будні та вихідні.</p>
+      </div>
+      <div class="rooms">
+        {rooms.map((g) => (
+          <div class="rooms__group">
+            <p class="rooms__view">{g.view}</p>
+            <ul class="rooms__list">
+              {g.items.map((r) => (
+                <li class="room">
+                  <h3 class="room__type">{r.type}</h3>
+                  <p class="room__area">{r.area} м²</p>
+                  <p class="room__price"><span><b>{r.wd}</b> грн будні</span><span><b>{r.we}</b> грн вихідні</span></p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="houses__title">Котедж і вілли від 53 до 160 м²</h3>
+      <ul class="houses">
+        {houses.map((h) => (
+          <li class="house" style={`--area:${h.area}`}>
+            <p class="house__area"><b>{h.area}</b> м²</p>
+            <h4 class="house__name">{h.name}</h4>
+            <p class="house__note">{h.note}</p>
+            <p class="house__price"><span><b>{h.wd}</b> грн будні</span><span><b>{h.we}</b> грн вихідні</span></p>
+          </li>
+        ))}
+      </ul>
+
+      <ul class="terms">
+        <li>Заїзд о 15:00, виїзд о 12:00</li>
+        <li>Діти до 6 років — безкоштовно</li>
+        <li>Тварини в котеджах: до 7 кг — 250 грн за добу, понад 7 кг — 400 грн за добу</li>
+        <li>Сніданок у котеджах і віллах — 290 грн з гостя</li>
+      </ul>
+
+      <div class="cta-row">
+        <a class="btn btn--primary" href={`tel:${hotel.main}`}><Icon name="phone" /><span>Забронювати номер <span class="nowrap">{showPhone(hotel.main)}</span></span><span class="btn__arrow"><Icon name="arrow" size={18} /></span></a>
+        <FutureLink note={soon} class="future">Усі номери й фото</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 5. PODII -->
+  <Section id="podii" class="section section--surface podii">
+    <div class="container">
+      <div class="section-head">
+        <h2>Весілля, банкети й конференції від 8 до 200 гостей</h2>
+      </div>
+      <div class="podii__grid">
+        <figure class="podii__photo photo" data-reveal="photo">
+          <img src={B + "img/vesillia-1050.webp"} srcset={`${B}img/vesillia-640.webp 640w, ${B}img/vesillia-1050.webp 1050w`} sizes="(min-width: 1024px) 58vw, 100vw" width="1050" height="525" loading="lazy" decoding="async" alt="Весільна арка з квітів на терасі ресторану над озером, ряди дерев'яних стільців" />
+        </figure>
+        <div class="podii__facts">
+          <p class="figure"><b>2000 грн</b> за гостя</p>
+          <p class="figure__note">Обслуговування 10 % включено, свій алкоголь — без доплат.</p>
+          <p class="figure figure--s"><b>до 22:00</b> ресторан</p>
+          <p class="figure__note">Продовження до 23:00 — за доплату.</p>
+        </div>
+      </div>
+
+      <div class="guests">
+        <h3 class="guests__title">Скільки гостей — де розмістити</h3>
+        <ol class="guests__scale">
+          {guests.map((g) => (
+            <li class="guests__stop">
+              <span class="guests__v num" data-v={g.v}></span>
+              <span class="guests__unit">гостей</span>
+              <span class="guests__places">{g.places.map((p) => <span>{p}</span>)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="halls">
+        <h3>Конференц-зали</h3>
+        <p class="halls__lead">Обладнання в кожному залі, швидкий Wi-Fi, знижки для груп.</p>
+        <ul class="halls__list">
+          <li><span class="halls__name">Великий</span><span>240 м², до 200 осіб</span><span class="halls__price"><b>5400</b> грн за день <small>або 600 грн за годину</small></span></li>
+          <li><span class="halls__name">Середній</span><span>48 м², до 35 осіб</span><span class="halls__price"><b>3200</b> грн за день</span></li>
+          <li><span class="halls__name">Малий</span><span>36 м², до 20 осіб</span><span class="halls__price"><b>2800</b> грн за день</span></li>
+        </ul>
+      </div>
+
+      <div class="cta-row">
+        <Reach tel={restaurant.main} text="Ресторан і події" who="ресторан і події" />
+        <FutureLink note={soon} class="future">Весілля</FutureLink>
+        <FutureLink note={soon} class="future">Конференц-зали й меню</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 6. OZERO -->
+  <Section id="ozero" class="section ozero">
+    <div class="container">
+      <div class="section-head">
+        <h2>Ресторан над озером, пляж, альтанки, басейн і SPA</h2>
+      </div>
+      <div class="ozero__photos">
+        <figure class="ozero__big photo" data-reveal="photo">
+          <img src={B + "img/nastyl-1050.webp"} srcset={`${B}img/nastyl-640.webp 640w, ${B}img/nastyl-1050.webp 1050w`} sizes="(min-width: 1024px) 66vw, 100vw" width="1050" height="525" loading="lazy" decoding="async" alt="Дерев'яний настил уздовж озера з альтанками під зеленими кронами" />
+        </figure>
+        <figure class="ozero__small photo" data-reveal="photo">
+          <img src={B + "img/bereh-640.webp"} srcset={`${B}img/bereh-640.webp 640w, ${B}img/bereh-1050.webp 1050w`} sizes="(min-width: 1024px) 33vw, 100vw" width="640" height="320" loading="lazy" decoding="async" alt="Альтанки на березі озера і місток над водою, будинки комплексу віддзеркалюються в озері" />
+        </figure>
+      </div>
+      <dl class="facts">
+        <div class="fact">
+          <dt>Ресторан</dt>
+          <dd>Європейська й українська кухня, панорама на озеро. Кухня — з 9:00 до 21:00, бар — з 9:00 до 22:00.</dd>
+        </div>
+        <div class="fact">
+          <dt>Пляж</dt>
+          <dd>Піщаний пляж: комплект на одного — <b>500</b> грн у будні, <b>800</b> грн у вихідні. Човен, сап-борд чи катамаран — <b>150</b> грн за 30 хвилин.</dd>
+        </div>
+        <div class="fact">
+          <dt>Альтанки</dt>
+          <dd>Мала, до 8 гостей: <b>1200</b> грн у будні, <b>1700</b> грн у п'ятницю й неділю, <b>2000</b> грн у суботу. Велика, до 20 гостей: <b>3000</b> грн у будні, <b>4500</b> грн у п'ятницю й неділю, <b>6000</b> грн у суботу.</dd>
+        </div>
+        <div class="fact">
+          <dt>Басейн</dt>
+          <dd>Критий, вода 28 °C, з 9:00 до 21:00. Без проживання: дорослий — <b>600</b> грн, дитячий — <b>300</b> грн.</dd>
+        </div>
+        <div class="fact">
+          <dt>SPA і сауна</dt>
+          <dd>За попереднім записом — і взимку теж.</dd>
+        </div>
+      </dl>
+      <div class="cta-row cta-row--quiet">
+        <FutureLink note={soon} class="future">Меню ресторану</FutureLink>
+        <FutureLink note={soon} class="future">SPA</FutureLink>
+        <FutureLink note={soon} class="future">Фотогалерея</FutureLink>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 7. KONTAKTY -->
+  <Section id="kontakty" class="section section--surface kontakty">
+    <div class="container">
+      <div class="section-head">
+        <h2>Забронюйте сезон 2027 — телефоном або в месенджері</h2>
+        <p class="section-head__note">Зимова пауза до 1 квітня 2027 — бронювання сезону приймаємо вже зараз.</p>
+      </div>
+      <div class="contacts" data-rec="GA-R002,MA-R002,S-R005,SE-R004,W-R002">
+        {[
+          { h: "Проживання й котеджі", c: hotel, who: "готель" },
+          { h: "Ресторан, весілля, конференції", c: restaurant, who: "ресторан і події" },
+        ].map(({ h, c, who }) => (
+          <div class="contacts__col">
+            <h3>{h}</h3>
+            <p class="contacts__main"><span class="contacts__lbl">Тел.:</span> <a href={`tel:${c.main}`}>{showPhone(c.main)}</a></p>
+            <p class="contacts__msg">
+              <a class="chip" href={viber(c.main)} aria-label={`Viber — ${who}`}><Icon name="viber" size={20} /><span>Viber</span></a>
+              <a class="chip" href={telegram(c.main)} aria-label={`Telegram — ${who}`} target="_blank" rel="noopener"><Icon name="telegram" size={20} /><span>Telegram</span></a>
+            </p>
+            <ul class="contacts__more">
+              {c.extra.map((t) => <li><span class="contacts__lbl">Тел.:</span> <a href={`tel:${t}`}>{showPhone(t)}</a></li>)}
+              <li><span class="contacts__lbl">Пошта:</span> <a href={`mailto:${c.email}`}>{c.email}</a></li>
+            </ul>
+          </div>
+        ))}
+        <div class="contacts__col contacts__where">
+          <h3>Як доїхати</h3>
+          <p class="contacts__addr">{addressFull}</p>
+          <p>19 км від метро «Академмістечко»: Гостомельське шосе, Пуща-Водиця, Горенка.</p>
+          <a class="btn btn--ghost" href={mapUrl} target="_blank" rel="noopener"><Icon name="map" /><span>Відкрити на мапі</span><span class="btn__arrow"><Icon name="arrow" size={18} /></span></a>
+          <p class="contacts__social">
+            <a class="chip" href={social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={20} /><span>Instagram</span></a>
+            <a class="chip" href={social.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={20} /><span>Facebook</span></a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <footer slot="footer" class="footer on-night">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <p class="footer__name">Пуща Лісна</p>
+        <p>Готель і ресторан біля озера в соснах</p>
+        <p class="footer__season"><span class="footer__dot" aria-hidden="true"></span>Сезон 2027 — з 1 квітня</p>
+      </div>
+      <div class="footer__col">
+        <p class="footer__h">Готель</p>
+        <p><span class="contacts__lbl">Тел.:</span> <a href={`tel:${hotel.main}`}>{showPhone(hotel.main)}</a></p>
+        <p><a href={`mailto:${hotel.email}`}>{hotel.email}</a></p>
+      </div>
+      <div class="footer__col">
+        <p class="footer__h">Ресторан і події</p>
+        <p><span class="contacts__lbl">Тел.:</span> <a href={`tel:${restaurant.main}`}>{showPhone(restaurant.main)}</a></p>
+        <p><a href={`mailto:${restaurant.email}`}>{restaurant.email}</a></p>
+      </div>
+      <div class="footer__col">
+        <p class="footer__h">Адреса</p>
+        <p>{address}</p>
+        <p class="footer__social">
+          <a href={social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+          <a href={social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+          <FutureLink note={soon} class="future future--night">Новини</FutureLink>
+        </p>
+      </div>
+    </div>
+  </footer>
+  <BottomBar slot="after" />
+</Base>

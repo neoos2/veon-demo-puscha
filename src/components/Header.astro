@@ -1,0 +1,53 @@
+---
+import Icon from "./Icon.astro";
+import { hotel, showPhone } from "../data/contacts";
+const B = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
+const links = [
+  ["#zaraz", "Зараз"],
+  ["#kalendar", "Що й коли"],
+  ["#nomery", "Номери"],
+  ["#podii", "Події"],
+  ["#ozero", "Озеро"],
+  ["#kontakty", "Контакти"],
+];
+---
+<header class="site-header" data-header>
+  <div class="site-header__in">
+    <a class="site-header__logo" href="#hero" aria-label="Пуща Лісна — на початок сторінки">
+      <img src={B + "img/logo-210.webp"} width="210" height="115" alt="Пуща Лісна — готель, ресторан" />
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Розділи сторінки" data-nav>
+      <ul>
+        {links.map(([href, label]) => <li><a href={href} data-nav-link>{label}</a></li>)}
+      </ul>
+      <a class="btn btn--primary site-nav__book" href={`tel:${hotel.main}`} data-nav-link>
+        <Icon name="phone" />
+        <span>Забронювати <span class="nowrap">{showPhone(hotel.main)}</span></span>
+      </a>
+    </nav>
+    <a class="site-header__call" href={`tel:${hotel.main}`} aria-label={`Подзвонити в готель: ${showPhone(hotel.main)}`}><Icon name="phone" /></a>
+    <button class="site-header__menu" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
+      <span class="site-header__menu-open"><Icon name="menu" /></span>
+      <span class="site-header__menu-close"><Icon name="close" /></span>
+      <span class="visually-hidden" data-menu-label>Відкрити меню</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-menu]");
+  const label = document.querySelector<HTMLElement>("[data-menu-label]");
+  const root = document.documentElement;
+  const setOpen = (open: boolean) => {
+    if (!btn) return;
+    btn.setAttribute("aria-expanded", String(open));
+    root.classList.toggle("menu-open", open);
+    if (label) label.textContent = open ? "Закрити меню" : "Відкрити меню";
+  };
+  btn?.addEventListener("click", () => setOpen(btn.getAttribute("aria-expanded") !== "true"));
+  document.querySelectorAll("[data-nav-link]").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && root.classList.contains("menu-open")) { setOpen(false); btn?.focus(); }
+  });
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", (m) => { if (m.matches) setOpen(false); });
+</script>

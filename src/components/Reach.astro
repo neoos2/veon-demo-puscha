@@ -1,0 +1,15 @@
+---
+// Call button + Viber + Telegram for one real number of the client.
+import Icon from "./Icon.astro";
+import { showPhone, viber, telegram } from "../data/contacts";
+interface Props { tel: string; text: string; tone?: "light" | "night"; who: string; rec?: string; }
+const { tel, text, tone = "light", who, rec } = Astro.props;
+---
+<div class:list={["reach", `reach--${tone}`]} data-rec={rec}>
+  <a class="btn btn--primary" href={`tel:${tel}`}>
+    <Icon name="phone" />
+    <span>{text} <span class="nowrap">{showPhone(tel)}</span></span>
+  </a>
+  <a class="btn btn--square" href={viber(tel)} aria-label={`Viber — ${who}`}><Icon name="viber" /></a>
+  <a class="btn btn--square" href={telegram(tel)} aria-label={`Telegram — ${who}`} target="_blank" rel="noopener"><Icon name="telegram" /></a>
+</div>

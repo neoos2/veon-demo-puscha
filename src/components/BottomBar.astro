@@ -1,0 +1,19 @@
+---
+// Mobile contact bar: phone, Viber, Telegram of the hotel. Appears after the first screen.
+import Icon from "./Icon.astro";
+import { hotel, viber, telegram, showPhone } from "../data/contacts";
+---
+<nav class="bar" data-rec="GA-R002,MA-R002,S-R005,SE-R004" aria-label="Швидкий зв'язок з готелем" data-bar>
+  <a class="bar__btn bar__btn--call" href={`tel:${hotel.main}`} aria-label={`Подзвонити: ${showPhone(hotel.main)}`}><Icon name="phone" /><span>Подзвонити</span></a>
+  <a class="bar__btn" href={viber(hotel.main)}><Icon name="viber" /><span>Viber</span></a>
+  <a class="bar__btn" href={telegram(hotel.main)} target="_blank" rel="noopener"><Icon name="telegram" /><span>Telegram</span></a>
+</nav>
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-bar]");
+  const hero = document.getElementById("hero");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (bar && hero && !reduce && "IntersectionObserver" in window) {
+    bar.classList.add("is-hidden");
+    new IntersectionObserver(([e]) => bar.classList.toggle("is-hidden", e.isIntersecting), { threshold: 0.15 }).observe(hero);
+  }
+</script>
